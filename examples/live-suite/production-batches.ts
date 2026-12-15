@@ -69,20 +69,29 @@ export async function checkConcurrentProductionBatches(
   );
   await check("saved-configurations-keyset-pagination", async () => {
     const seen = new Set<string>();
+    // Three profiles guarantee a second page. Other qualification checks can own additional profiles.
+    const pageSize = 2;
+    const visited = new Set<string>();
     let cursor: string | undefined;
-    for (let page = 0; page < 10; page++) {
+    do {
       const result = await client.paymentExportProfiles.list({
-        page_size: 1,
+        page_size: pageSize,
         ...(cursor ? { after_profile_id: cursor } : {}),
       });
+      assert.ok(result.payment_export_profiles.length <= pageSize);
       for (const profile of result.payment_export_profiles) {
         assert.ok(!seen.has(profile.payment_export_profile_id));
         seen.add(profile.payment_export_profile_id);
       }
       cursor = result.next_after_profile_id;
-      if (!cursor) break;
-    }
-    assert.equal(cursor, undefined);
+      if (cursor !== undefined) {
+        assert.ok(cursor && !visited.has(cursor));
+        assert.ok(result.payment_export_profiles.length > 0);
+        visited.add(cursor);
+        assert.ok(visited.size < 100, "Unexpected profile count for a disposable tenant");
+      }
+    } while (cursor !== undefined);
+    assert.ok(visited.size > 0);
     for (const p of profiles) assert.ok(seen.has(p.payment_export_profile_id));
   });
   const template = base.draftInput.transfers[0];
