@@ -1,9 +1,5 @@
 # Processing: generate the exact payment file
 
-This checkout uses the unreleased independent-profile contract. It requires the matching server
-release and data-preserving migration; the current hosted release and published SDK 5.0.3 do not
-provide that contract yet.
-
 This Node example drives the standard Processing path with the public SDK: configure an export
 profile, draft one credit transfer, validate and finalize it, and generate the exact
 `pain.001.001.09` bytes for that finalized revision. It verifies the bytes against the integrity
@@ -42,7 +38,7 @@ export ISECURE_PASSWORD='...'
 export ISECURE_MODE='admin'
 export ISECURE_PUBLIC_KEY_PEM="$(cat ws-api-rsa-public.pem)"   # ISECure's production RSA key
 export ISECURE_EXAMPLE_RUN_ID='synthetic-run-001'
-export ISECURE_BANK_PROFILE_ID='nordea-ca-v9-finland-sepa-unstructured'
+export ISECURE_BANK_PROFILE_ID='nordea-ca-v9-finland-sepa'
 export ISECURE_REQUESTED_EXECUTION_DATE='YYYY-MM-DD' # Replace with the intended execution date.
 export ISECURE_DEBTOR_IBAN='FI2112345600000785'
 export ISECURE_DEBTOR_NAME='Synthetic Debtor Oy'
@@ -64,7 +60,7 @@ export ISECURE_REMITTANCE_TEXT='Synthetic invoice 1'
 The SDK sets the audience automatically for the production Processing URL above. For another
 deployment, also set `ISECURE_PROCESSING_AUDIENCE` to its expected audience.
 
-The Nordea profile needs numeric agreement and customer identifiers; free-text identifiers are
+The Nordea Corporate Access profile in this example needs numeric agreement and customer identifiers; free-text identifiers are
 refused at generation. Admin logins ask for an SMS or TOTP code; the shared prompt adapter reads it
 from `ISECURE_MFA_CODE` or the terminal.
 
@@ -80,5 +76,7 @@ retain its ID, and reuse the exact returned `capability` for multiple draft batc
 `paymentExportProfiles.get({ payment_export_profile_id })` to read it again. Account-only capability
 resolution may be ambiguous when several configurations use the same account.
 
-`ISECURE_INITIATING_PARTY_CUSTOMER_ID` may be omitted for OP; other bank profiles still require it.
+For Nordea Yrityksen maksut use `nordea-cps-v9-finland-sepa`. Omit
+`ISECURE_INITIATING_PARTY_CUSTOMER_ID` and preserve leading zeros in the service ID
+(palvelutunnus). OP also allows omission of the initiating party customer ID.
 Use the bank-issued debtor payment identifier in `ISECURE_DEBTOR_BANK_AGREEMENT_ID`.

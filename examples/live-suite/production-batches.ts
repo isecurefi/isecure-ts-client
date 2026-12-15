@@ -30,7 +30,7 @@ export async function checkConcurrentProductionBatches(
   const refuses = async (action: () => Promise<unknown>, statuses: readonly number[]) =>
     assert.rejects(action, (error: unknown) => error instanceof Iso20022HttpError && statuses.includes(error.status));
   const configureInput: ConfigurePaymentExportProfileInput = {
-    bank_profile_id: "op-c2b-v9-finland-sepa-unstructured",
+    bank_profile_id: "op-c2b-v9-finland-sepa",
     debtor_account_identifier: "FI4516273000000856",
     initiating_party_name: "Synthetic Initiating Party Oy",
     debtor_name: "Synthetic Debtor Oy",

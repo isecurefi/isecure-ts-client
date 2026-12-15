@@ -75,6 +75,16 @@ For this production URL, the SDK automatically expects the session audience
 URLs require an explicit `processingAudience`. An explicit value overrides the default, and the
 SDK always checks the returned session against the expected audience.
 
+For Finnish SEPA, choose the service in your bank agreement. For Nordea Yrityksen maksut
+use `nordea-cps-v9-finland-sepa` and supply the palvelutunnus in `debtor_bank_agreement_id`.
+Omit `initiating_party_customer_id`. Nordea Corporate Access uses `nordea-ca-v9-finland-sepa`
+and requires both identifiers.
+
+Each transfer can have one message or one creditor reference. A single order can mix
+the two kinds. Keep the existing ID and revision for orders already in progress.
+Earlier IDs ending in `-unstructured` or `-creditor-reference` retain their original
+restrictions and are no longer listed. Configure the service profile for new mixed orders.
+
 Use the server's profile catalogue and account capabilities to choose a supported format.
 The SDK contains no bank rules and cannot determine which services your bank agreement allows.
 Clear the Processing session with `transport.clearProcessingSession()` on sign-out, account

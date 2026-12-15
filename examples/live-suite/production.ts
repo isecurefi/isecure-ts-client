@@ -197,7 +197,7 @@ export async function runProductionChecks(
     });
     const catalog = await client.paymentExportProfileCatalog.list();
     // Match the current published generation path. Other banks are reported separately as scope.
-    const profileId = "nordea-ca-v9-finland-sepa-unstructured";
+    const profileId = "nordea-ca-v9-finland-sepa";
     await check("available-bank-profile", () => {
       assert.ok(catalog.profiles.some((p) => p.bank_profile_id === profileId && p.availability_status === "available"));
     });
